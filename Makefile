@@ -18,6 +18,16 @@ endif
 # Configurations
 # #############################################
 
+ifeq ($(origin CC), default)
+  CC = gcc
+endif
+ifeq ($(origin CXX), default)
+  CXX = g++
+endif
+ifeq ($(origin AR), default)
+  AR = ar
+endif
+RESCOMP = windres
 DEFINES +=
 INCLUDES += -Iinclude
 FORCE_INCLUDE +=
@@ -26,10 +36,6 @@ ALL_RESFLAGS += $(RESFLAGS) $(DEFINES) $(INCLUDES)
 LIBS +=
 LDDEPS +=
 LINKCMD = $(AR) -rcs "$@" $(OBJECTS)
-CC = clang-20
-CXX = clang++-20
-AR = llvm-ar-20
-
 define PREBUILDCMDS
 endef
 define PRELINKCMDS
@@ -38,57 +44,27 @@ define POSTBUILDCMDS
 endef
 
 ifeq ($(config),debug_x64)
-ifeq ($(origin CC), default)
-  CC = clang
-endif
-ifeq ($(origin CXX), default)
-  CXX = clang++
-endif
-ifeq ($(origin AR), default)
-  AR = ar
-endif
-RESCOMP = windres
 TARGETDIR = bin/Debug-linux-x86_64/yaml-cpp
 TARGET = $(TARGETDIR)/libyaml-cpp.a
 OBJDIR = bin-int/Debug-linux-x86_64/yaml-cpp
-ALL_CFLAGS += $(CFLAGS) $(ALL_CPPFLAGS) -m64 -fPIC -g
-ALL_CXXFLAGS += $(CXXFLAGS) $(ALL_CPPFLAGS) -m64 -fPIC -g -std=c++17
+ALL_CFLAGS += $(CFLAGS) $(ALL_CPPFLAGS) -m64 -fPIC -g -fpermissive
+ALL_CXXFLAGS += $(CXXFLAGS) $(ALL_CPPFLAGS) -m64 -fPIC -g -std=c++17 -fpermissive
 ALL_LDFLAGS += $(LDFLAGS) -L/usr/lib64 -m64
 
 else ifeq ($(config),release_x64)
-ifeq ($(origin CC), default)
-  CC = clang
-endif
-ifeq ($(origin CXX), default)
-  CXX = clang++
-endif
-ifeq ($(origin AR), default)
-  AR = ar
-endif
-RESCOMP = windres
 TARGETDIR = bin/Release-linux-x86_64/yaml-cpp
 TARGET = $(TARGETDIR)/libyaml-cpp.a
 OBJDIR = bin-int/Release-linux-x86_64/yaml-cpp
-ALL_CFLAGS += $(CFLAGS) $(ALL_CPPFLAGS) -m64 -O2 -fPIC
-ALL_CXXFLAGS += $(CXXFLAGS) $(ALL_CPPFLAGS) -m64 -O2 -fPIC -std=c++17
-ALL_LDFLAGS += $(LDFLAGS) -L/usr/lib64 -m64
+ALL_CFLAGS += $(CFLAGS) $(ALL_CPPFLAGS) -m64 -O2 -fPIC -fpermissive
+ALL_CXXFLAGS += $(CXXFLAGS) $(ALL_CPPFLAGS) -m64 -O2 -fPIC -std=c++17 -fpermissive
+ALL_LDFLAGS += $(LDFLAGS) -L/usr/lib64 -m64 -s
 
 else ifeq ($(config),dist_x64)
-ifeq ($(origin CC), default)
-  CC = clang
-endif
-ifeq ($(origin CXX), default)
-  CXX = clang++
-endif
-ifeq ($(origin AR), default)
-  AR = llvm-ar
-endif
-RESCOMP = windres
 TARGETDIR = bin/Dist-linux-x86_64/yaml-cpp
 TARGET = $(TARGETDIR)/libyaml-cpp.a
 OBJDIR = bin-int/Dist-linux-x86_64/yaml-cpp
-ALL_CFLAGS += $(CFLAGS) $(ALL_CPPFLAGS) -m64 -flto -O2 -fPIC -g
-ALL_CXXFLAGS += $(CXXFLAGS) $(ALL_CPPFLAGS) -m64 -flto -O2 -fPIC -g -std=c++17
+ALL_CFLAGS += $(CFLAGS) $(ALL_CPPFLAGS) -m64 -flto -O2 -fPIC -g -fpermissive
+ALL_CXXFLAGS += $(CXXFLAGS) $(ALL_CPPFLAGS) -m64 -flto -O2 -fPIC -g -std=c++17 -fpermissive
 ALL_LDFLAGS += $(LDFLAGS) -L/usr/lib64 -m64 -flto
 
 endif
